@@ -95,16 +95,41 @@ export const getSingleSnack = async (req, res) => {
 };
 
 // UPDATE SNACK
+// export const updateSnack = async (req, res) => {
+//   try {
+//     const snack = await Snack.findByIdAndUpdate(
+//       req.params.id,
+//       req.body,
+//       {
+//         new: true,
+//         runValidators: true
+//       }
+//     );
+
+//     if (!snack) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Snack not found"
+//       });
+//     }
+
+//     res.status(200).json({
+//       success: true,
+//       message: "Snack updated successfully",
+//       snack
+//     });
+
+//   } catch (error) {
+//     res.status(400).json({
+//       success: false,
+//       message: error.message
+//     });
+//   }
+// };
+// UPDATE SNACK
 export const updateSnack = async (req, res) => {
   try {
-    const snack = await Snack.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        new: true,
-        runValidators: true
-      }
-    );
+    const snack = await Snack.findById(req.params.id);
 
     if (!snack) {
       return res.status(404).json({
@@ -113,6 +138,29 @@ export const updateSnack = async (req, res) => {
       });
     }
 
+    const {
+      snackName,
+      category,
+      weight,
+      price,
+      description,
+      status
+    } = req.body;
+
+    if (snackName !== undefined) snack.snackName = snackName;
+    if (category !== undefined) snack.category = category;
+    if (weight !== undefined) snack.weight = weight;
+    if (price !== undefined) snack.price = Number(price);
+    if (description !== undefined) snack.description = description;
+    if (status !== undefined) snack.status = status;
+
+    // UPDATE IMAGE IF NEW IMAGE SELECTED
+    if (req.file) {
+      snack.images = [`/uploads/${req.file.filename}`];
+    }
+
+    await snack.save();
+
     res.status(200).json({
       success: true,
       message: "Snack updated successfully",
@@ -120,13 +168,14 @@ export const updateSnack = async (req, res) => {
     });
 
   } catch (error) {
+    console.log("Update Snack Error:", error);
+
     res.status(400).json({
       success: false,
       message: error.message
     });
   }
 };
-
 // DELETE SNACK
 export const deleteSnack = async (req, res) => {
   try {

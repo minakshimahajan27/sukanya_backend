@@ -16,7 +16,7 @@ export const addGarmentProduct = async (req, res) => {
       images,
       fabric,
       status
-    } = req.body;
+    } = req.body || {};
 
     if (!productName || !category || !description || price === undefined) {
       return res.status(400).json({
@@ -29,26 +29,28 @@ export const addGarmentProduct = async (req, res) => {
       productName,
       category,
       description,
-      price,
-      discountPrice,
-      sizes,
-      colors,
-      stock,
-      images,
-      fabric,
-      status
+      price: Number(price),
+      discountPrice: Number(discountPrice || 0),
+      sizes: Array.isArray(sizes) ? sizes : sizes ? [sizes] : [],
+      colors: Array.isArray(colors) ? colors : colors ? [colors] : [],
+      stock: Number(stock || 0),
+      images: Array.isArray(images) ? images : images ? [images] : [],
+      fabric: fabric || "",
+      status: status || "Active"
     });
 
-    await newProduct.save();
+    const savedProduct = await newProduct.save();
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Garment Product Added Successfully",
-      product: newProduct
+      product: savedProduct
     });
 
   } catch (error) {
-    res.status(500).json({
+    console.error("Add Garment Error:", error);
+
+    return res.status(500).json({
       success: false,
       message: error.message
     });
@@ -63,14 +65,14 @@ export const getAllGarmentProducts = async (req, res) => {
       createdAt: -1
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: products.length,
       products
     });
 
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
@@ -90,13 +92,13 @@ export const getSingleGarmentProduct = async (req, res) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       product
     });
 
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
@@ -123,14 +125,14 @@ export const updateGarmentProduct = async (req, res) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Garment Product Updated Successfully",
       product
     });
 
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
@@ -152,13 +154,13 @@ export const deleteGarmentProduct = async (req, res) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Garment Product Deleted Successfully"
     });
 
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
